@@ -3,6 +3,7 @@ const cors = require('cors');
 const http = require('http');
 const socketIo = require('socket.io');
 require('dotenv').config();
+const morgan = require('morgan');
 
 const configureDB = require('./config/db');
 const userCltr = require('./app/controller/user-controller');
@@ -19,12 +20,13 @@ const app = express();
 const server = http.createServer(app);
 const io = socketIo(server, {
     cors: {
-        origin: process.env.CLIENT_URL || 'http://localhost:3000',
+        origin: process.env.CLIENT_URL || 'http://localhost:5173',
         methods: ['GET', 'POST']
     }
 });
 
 app.use(cors());
+app.use(morgan("combined"));
 app.use('/webhook', express.raw({ type: 'application/json' }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -167,6 +169,6 @@ app.use((err, req, res, next) => {
 });
 
 
-server.listen(port, () => {
+server.listen(port, "0.0.0.0",() => {
     console.log('server running on port', port);
 })
